@@ -1,0 +1,33 @@
+name = "dualsub-platform"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[routes]]
+pattern = "dualsub.naufalputra.my.id"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dualsub-db"
+database_id = "906d343e-42b3-4252-92d9-0fac69b211ab"
+migrations_dir = "migrations"
+
+[vars]
+APP_NAME = "DualSub Naufal"
+APP_URL = "https://dualsub.naufalputra.my.id"
+DEFAULT_PRIMARY_LANG = "id"
+DEFAULT_SECONDARY_LANG = "en"
+DEFAULT_FORMAT = "ass"
+DEFAULT_AI_PROVIDER = "auto"
+GEMINI_MODEL = "gemini-2.5-flash"
+GROQ_MODEL = "llama-3.3-70b-versatile"
+TRIAL_DAYS = "7"
+PRO_PRICE_IDR = "29000"
+PRO_PRICE_USD = "299"
+PRO_YEARLY_IDR = "290000"
+PRO_YEARLY_USD = "2990"

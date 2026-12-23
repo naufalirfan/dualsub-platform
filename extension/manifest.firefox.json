@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "DualSub Pro — Netflix, Disney+, Prime, HBO & YouTube",
+  "version": "1.0.0",
+  "description": "Dual Subtitle dengan Delay Mode, Scene-Aware AI Translation, Kamus Klik Kata, Vocab Deck & Auto-Pause.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dualsub@naufalputra.my.id",
+      "strict_min_version": "109.0"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.netflix.com/*",
+    "*://*.disneyplus.com/*",
+    "*://*.primevideo.com/*",
+    "*://*.amazon.com/*",
+    "*://*.max.com/*",
+    "*://*.hbomax.com/*",
+    "*://*.youtube.com/*",
+    "https://dualsub.naufalputra.my.id/*"
+  ],
+  "background": {
+    "scripts": ["src/background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "DualSub Pro"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.netflix.com/*",
+        "*://*.disneyplus.com/*",
+        "*://*.primevideo.com/*",
+        "*://*.amazon.com/*",
+        "*://*.max.com/*",
+        "*://*.hbomax.com/*",
+        "*://*.youtube.com/*"
+      ],
+      "js": ["src/subtitleParser.js", "src/content.js"],
+      "css": ["src/overlay.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/injectedHook.js"],
+      "matches": [
+        "*://*.netflix.com/*",
+        "*://*.disneyplus.com/*",
+        "*://*.primevideo.com/*",
+        "*://*.amazon.com/*",
+        "*://*.max.com/*",
+        "*://*.hbomax.com/*",
+        "*://*.youtube.com/*"
+      ]
+    }
+  ]
+}

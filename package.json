@@ -1,0 +1,13 @@
+{
+  "name": "dualsub-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DualSub Unified Platform — Stremio Addon + Chrome/Firefox Extension (Netflix, Disney+, Prime Video, HBO Max, YouTube) on Cloudflare Workers + D1",
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix worker run dev",
+    "deploy": "npm --prefix worker run deploy",
+    "test": "node --test worker/tests/*.test.js extension/tests/*.test.js",
+    "build:ext": "node extension/scripts/build.mjs"
+  }
+}

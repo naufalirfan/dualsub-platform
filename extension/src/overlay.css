@@ -1,0 +1,95 @@
+#dualsub-overlay-root {
+  position: fixed;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  z-index: 2147483640;
+  max-width: 82vw;
+  text-align: center;
+  pointer-events: none;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dualsub-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: rgba(12, 12, 11, 0.78);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+}
+
+.dualsub-line-target {
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.dualsub-line-native {
+  font-weight: 500;
+  line-height: 1.3;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.dualsub-word {
+  cursor: pointer;
+  padding: 1px 3px;
+  border-radius: 5px;
+  transition: background 0.15s;
+}
+.dualsub-word:hover {
+  background: rgba(240, 201, 74, 0.28);
+}
+
+#dualsub-dict-popover {
+  position: fixed;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  z-index: 2147483645;
+  width: min(380px, 90vw);
+  background: #191918;
+  color: #ecebe8;
+  border: 1px solid rgba(240, 201, 74, 0.55);
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  text-align: left;
+  display: none;
+}
+#dualsub-dict-popover.show { display: block; }
+
+.dualsub-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.dualsub-pop-word { font-size: 18px; font-weight: 800; color: #f0c94a; }
+.dualsub-pop-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #3b3b38;
+  background: #222221;
+  color: #ecebe8;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.dualsub-pop-btn.primary {
+  background: #f0c94a;
+  color: #1b1606;
+  border-color: #f0c94a;
+}
+
+.dualsub-pause-bar {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}

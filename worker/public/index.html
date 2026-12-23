@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DualSub Pro · Stremio Addon & Browser Extension</title>
+  <meta name="description" content="Dual Subtitle untuk Stremio, Netflix, Disney+, Prime Video, HBO Max & YouTube dengan Delay Mode, Scene-Aware AI & Vocab Deck.">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DualSub"><span>DualSub Pro</span></a>
+      <nav class="nav-links">
+        <a href="/configure" class="active">Stremio</a>
+        <a href="/extension">Extension</a>
+        <a href="/vocab">Vocab Deck</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/account" class="cta" id="navAccount">Trial 7 Hari</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="pill">✦ Stremio + Chrome & Firefox Extension • 1 Akun</span>
+      <h1>Dua Bahasa Subtitle Sekaligus di <span style="color:var(--accent)">Stremio & Streaming Web</span></h1>
+      <p class="lead">Belajar bahasa atau nonton lebih nyaman dengan 2 bahasa subtitle (2 warna), <strong>Delay Mode</strong>, <strong>Smart FPS Alignment</strong>, dan <strong>Scene-Aware AI Translation</strong>. Gratis selamanya (BYOK) di Stremio, atau aktifkan <strong>Trial 7 Hari Pro</strong> untuk Server AI + Ekstensi Netflix/Disney+/Prime/HBO/YouTube.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/account" class="btn primary">Mulai Free Trial 7 Hari</a>
+        <a href="/extension" class="btn">Download Ekstensi Chrome & Firefox</a>
+      </div>
+    </section>
+
+    <section class="card featured">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+        <div>
+          <h2>Konfigurasi Stremio Addon</h2>
+          <p style="margin:0;color:var(--muted);font-size:13.5px">Atur pasangan bahasa, warna, Delay Mode, lalu install langsung ke Stremio Android, TV, Desktop & Web.</p>
+        </div>
+        <span class="badge gold" id="planBadge">Mode: Free BYOK</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="field">
+            <label for="primaryLang">Bahasa Utama (Bahasa Anda)</label>
+            <select id="primaryLang"></select>
+          </div>
+          <div class="field">
+            <label for="secondaryLang">Bahasa Kedua (Bahasa Target / Asli Film)</label>
+            <select id="secondaryLang"></select>
+          </div>
+          <div class="field">
+            <label for="format">Format Subtitle</label>
+            <select id="format">
+              <option value="ass">ASS (Rekomendasi — 2 Warna Asli di Android/TV/Desktop)</option>
+              <option value="vtt">WebVTT (Stremio Web)</option>
+              <option value="srt">SRT (Universal)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fontSize">Ukuran Font</label>
+            <select id="fontSize">
+              <option value="small">Kecil</option>
+              <option value="medium" selected>Sedang (Rekomendasi)</option>
+              <option value="large">Besar</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="field">
+            <label for="delayMs">Delay Mode (Bahasa Anda muncul terlambat untuk latihan)</label>
+            <select id="delayMs">
+              <option value="0">Off (Muncul Bersamaan)</option>
+              <option value="1000">+1.0 detik (Latihan Ringan)</option>
+              <option value="1500">+1.5 detik (Rekomendasi Belajar)</option>
+              <option value="2000">+2.0 detik (Tantangan)</option>
+            </select>
+          </div>
+          <div class="grid-2" style="gap:10px">
+            <div class="field">
+              <label for="primaryColor">Warna Bahasa Utama</label>
+              <input id="primaryColor" type="color" value="#FFFFFF" style="height:42px;padding:4px">
+            </div>
+            <div class="field">
+              <label for="secondaryColor">Warna Bahasa Kedua</label>
+              <input id="secondaryColor" type="color" value="#FFD700" style="height:42px;padding:4px">
+            </div>
+          </div>
+          <div class="field">
+            <label for="licenseToken">License Token Pro / Trial (otomatis terisi jika sudah login)</label>
+            <input id="licenseToken" type="text" placeholder="ds_... (opsional, kosongkan untuk mode Free BYOK)">
+          </div>
+          <div class="field">
+            <label for="geminiApiKey">Gemini API Key (Opsional — untuk mode Free BYOK)</label>
+            <input id="geminiApiKey" type="password" placeholder="AIza... (tidak perlu diisi jika pakai Token Pro)">
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Manifest URL Stremio Anda:</div>
+        <div class="mono" id="manifestUrl"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <a id="installBtn" class="btn primary" href="#">Install di Aplikasi Stremio</a>
+        <button type="button" id="copyBtn" class="btn">Salin Manifest URL</button>
+        <a href="/account" class="btn ok">Ambil Token Trial 7 Hari</a>
+      </div>
+      <div id="statusMsg" class="msg"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <span>© 2026 DualSub Pro · dualsub.naufalputra.my.id</span>
+      <span>Powered by Cloudflare Workers + D1</span>
+    </div>
+  </footer>
+
+  <script>
+    const els = {
+      primaryLang: document.getElementById('primaryLang'),
+      secondaryLang: document.getElementById('secondaryLang'),
+      format: document.getElementById('format'),
+      fontSize: document.getElementById('fontSize'),
+      delayMs: document.getElementById('delayMs'),
+      primaryColor: document.getElementById('primaryColor'),
+      secondaryColor: document.getElementById('secondaryColor'),
+      licenseToken: document.getElementById('licenseToken'),
+      geminiApiKey: document.getElementById('geminiApiKey'),
+      manifestUrl: document.getElementById('manifestUrl'),
+      installBtn: document.getElementById('installBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      statusMsg: document.getElementById('statusMsg'),
+      planBadge: document.getElementById('planBadge')
+    };
+
+    function encodeB64Url(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function updateUrl() {
+      const cfg = {
+        primaryLang: els.primaryLang.value || 'id',
+        secondaryLang: els.secondaryLang.value || 'en',
+        format: els.format.value,
+        fontSize: els.fontSize.value,
+        delayMs: Number(els.delayMs.value) || 0,
+        primaryColor: els.primaryColor.value,
+        secondaryColor: els.secondaryColor.value
+      };
+      if (els.licenseToken.value.trim()) cfg.licenseToken = els.licenseToken.value.trim();
+      if (els.geminiApiKey.value.trim()) cfg.geminiApiKey = els.geminiApiKey.value.trim();
+
+      const token = encodeB64Url(cfg);
+      const url = `${location.origin}/${token}/manifest.json`;
+      els.manifestUrl.textContent = url;
+      els.installBtn.href = url.replace(/^https?:\/\//, 'stremio://');
+      els.planBadge.textContent = cfg.licenseToken ? 'Mode: Pro / Trial Token Terhubung' : 'Mode: Free BYOK';
+    }
+
+    async function init() {
+      const savedToken = localStorage.getItem('dualsub_license_token') || '';
+      if (savedToken) {
+        els.licenseToken.value = savedToken;
+        document.getElementById('navAccount').textContent = 'Akun Saya';
+      }
+      const res = await fetch('/api/languages').then(r => r.json()).catch(() => ({ languages: [] }));
+      for (const l of res.languages || []) {
+        const o1 = new Option(`${l.name} (${l.nativeName})`, l.code2, l.code2 === 'id', l.code2 === 'id');
+        const o2 = new Option(`${l.name} (${l.nativeName})`, l.code2, l.code2 === 'en', l.code2 === 'en');
+        els.primaryLang.add(o1);
+        els.secondaryLang.add(o2);
+      }
+      Object.values(els).forEach(el => {
+        if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT')) {
+          el.addEventListener('input', updateUrl);
+          el.addEventListener('change', updateUrl);
+        }
+      });
+      els.copyBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(els.manifestUrl.textContent);
+        els.statusMsg.className = 'msg ok show';
+        els.statusMsg.textContent = 'Manifest URL berhasil disalin! Tempel di Stremio → Addons → Add Addon.';
+      });
+      updateUrl();
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Browser Extension · DualSub Pro (Chrome, Edge, Brave & Firefox)</title>
+  <meta name="description" content="Ekstensi Dual Subtitle untuk Netflix, Disney+, Prime Video, HBO Max & YouTube di Chrome, Edge, Brave, Opera & Firefox.">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    .player-mock {
+      background: linear-gradient(180deg, #0b0b0a 0%, #1c1b18 100%);
+      border: 1px solid var(--line-2); border-radius: 16px; padding: 28px 20px; text-align: center;
+      position: relative; margin: 24px 0;
+    }
+    .sub-target { font-size: clamp(1.1rem, 2.2vw, 1.45rem); font-weight: 700; color: #f0c94a; }
+    .sub-target .w { cursor: pointer; padding: 2px 4px; border-radius: 6px; transition: .15s; }
+    .sub-target .w:hover { background: rgba(240, 201, 74, .22); }
+    .sub-native { font-size: clamp(.95rem, 1.8vw, 1.15rem); color: #ecebe8; margin-top: 6px; }
+    .dict-pop {
+      margin: 14px auto 0; max-width: 420px; text-align: left;
+      background: var(--surface); border: 1px solid rgba(240, 201, 74, .45); border-radius: 12px; padding: 14px;
+      display: none;
+    }
+    .dict-pop.show { display: block; }
+    .plat-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+    .plat { padding: 7px 14px; border-radius: 999px; background: var(--raise); border: 1px solid var(--line-2); font-size: 13px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DualSub"><span>DualSub Pro</span></a>
+      <nav class="nav-links">
+        <a href="/configure">Stremio</a>
+        <a href="/extension" class="active">Extension</a>
+        <a href="/vocab">Vocab Deck</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/account" class="cta">Trial 7 Hari</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="pill">✦ Manifest V3 • Chrome, Edge, Brave, Opera & Firefox</span>
+      <h1>Dual Subtitle Langsung di <span style="color:var(--accent)">Netflix, Disney+, Prime, HBO Max & YouTube</span></h1>
+      <p class="lead">Satu akun dengan Stremio Addon. Lengkap dengan <strong>Klik Kata untuk Kamus Kontekstual</strong>, <strong>Simpan ke Vocab Deck</strong>, <strong>Delay Mode</strong>, <strong>Sync Offset</strong>, dan <strong>Auto-Pause per Kalimat</strong>.</p>
+      <div class="plat-row">
+        <span class="plat">Netflix</span>
+        <span class="plat">Disney+</span>
+        <span class="plat">Prime Video</span>
+        <span class="plat">HBO Max / Max</span>
+        <span class="plat">YouTube</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+        <a href="/downloads/dualsub-chrome.zip" class="btn primary">⬇ Download untuk Chrome / Edge / Brave</a>
+        <a href="/downloads/dualsub-firefox.zip" class="btn">⬇ Download untuk Firefox</a>
+        <a href="/account" class="btn ok">Ambil License Token (Trial 7 Hari)</a>
+      </div>
+    </section>
+
+    <section class="player-mock">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Demo Interaktif — Klik salah satu kata kuning di bawah untuk melihat Kamus Kontekstual:</div>
+      <div class="sub-target">
+        <span class="w" data-w="We" data-t="Kami / Kita" data-p="/wiː/" data-n="Kata ganti subjek jamak.">We</span>
+        <span class="w" data-w="should" data-t="seharusnya" data-p="/ʃʊd/" data-n="Menyatakan saran atau penyesalan bersama 'have'.">should</span>
+        <span class="w" data-w="have" data-t="sudah" data-p="/hæv/" data-n="Kata bantu perfect tense.">have</span>
+        <span class="w" data-w="left" data-t="berangkat / pergi" data-p="/left/" data-n="Bentuk V3 dari 'leave' — dalam adegan ini berarti meninggalkan tempat.">left</span>
+        <span class="w" data-w="an hour ago." data-t="sejam yang lalu." data-p="/æn ˈaʊər əˈɡoʊ/" data-n="Frasa penanda waktu lampau.">an hour ago.</span>
+      </div>
+      <div class="sub-native">Seharusnya kita sudah berangkat sejam yang lalu.</div>
+      <div class="dict-pop" id="dictPop">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong id="dWord" style="color:var(--accent);font-size:16px"></strong>
+          <span id="dPron" class="badge"></span>
+        </div>
+        <div id="dTrans" style="margin-top:6px;font-weight:700"></div>
+        <div id="dNuance" style="margin-top:4px;font-size:13px;color:var(--muted)"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3>1. Klik Kata & Simpan Vocab</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin:0">Klik kata asing apa pun di subtitle untuk melihat arti sesuai konteks adegan, lalu simpan 1-klik ke <a href="/vocab" style="color:var(--accent)">Vocab Deck</a> Anda.</p>
+      </div>
+      <div class="card">
+        <h3>2. Auto-Pause & Delay Mode</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin:0">Video otomatis berhenti di akhir kalimat untuk shadowing/pengucapan, atau tunda terjemahan +1.5 detik untuk melatih pemahaman.</p>
+      </div>
+      <div class="card">
+        <h3>3. Scene-Aware AI Fallback</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin:0">Jika film/episode baru belum punya subtitle Indonesia, ekstensi otomatis menerjemahkan batch dialog via server AI DualSub.</p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:24px">
+      <h2>Cara Install Cepat (Chrome & Firefox)</h2>
+      <div class="grid-2" style="margin-top:12px">
+        <div>
+          <h3>Chrome / Edge / Brave / Opera</h3>
+          <ol style="color:var(--muted);font-size:13.5px;padding-left:18px;margin:8px 0 0">
+            <li>Download dan ekstrak <code>dualsub-chrome.zip</code>.</li>
+            <li>Buka <code>chrome://extensions</code> → aktifkan <strong>Developer mode</strong>.</li>
+            <li>Klik <strong>Load unpacked</strong> → pilih folder hasil ekstrak.</li>
+            <li>Buka popup ekstensi → tempel <strong>License Token</strong> dari halaman <a href="/account" style="color:var(--accent)">Account</a>.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Mozilla Firefox</h3>
+          <ol style="color:var(--muted);font-size:13.5px;padding-left:18px;margin:8px 0 0">
+            <li>Download <code>dualsub-firefox.zip</code>.</li>
+            <li>Buka <code>about:debugging#/runtime/this-firefox</code>.</li>
+            <li>Klik <strong>Load Temporary Add-on</strong> → pilih file ZIP atau <code>manifest.json</code>.</li>
+            <li>Masukkan <strong>License Token</strong> dari halaman <a href="/account" style="color:var(--accent)">Account</a>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">© 2026 DualSub Pro · dualsub.naufalputra.my.id</div>
+  </footer>
+
+  <script>
+    const pop = document.getElementById('dictPop');
+    document.querySelectorAll('.sub-target .w').forEach(el => {
+      el.addEventListener('click', () => {
+        document.getElementById('dWord').textContent = el.dataset.w;
+        document.getElementById('dPron').textContent = el.dataset.p;
+        document.getElementById('dTrans').textContent = el.dataset.t;
+        document.getElementById('dNuance').textContent = el.dataset.n;
+        pop.classList.add('show');
+      });
+    });
+  </script>
+</body>
+</html>

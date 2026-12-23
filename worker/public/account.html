@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Akun & Lisensi · DualSub Pro</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DualSub"><span>DualSub Pro</span></a>
+      <nav class="nav-links">
+        <a href="/configure">Stremio</a>
+        <a href="/extension">Extension</a>
+        <a href="/vocab">Vocab Deck</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/account" class="active">Akun</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:36px">
+    <div id="authBox" class="card featured" style="max-width:480px;margin:0 auto">
+      <span class="badge gold">Trial 7 Hari Gratis • Tanpa Kartu</span>
+      <h2 style="margin-top:10px" id="authTitle">Daftar / Masuk Akun DualSub</h2>
+      <p style="color:var(--muted);font-size:13.5px;margin-top:0">1 akun langsung membuka Token Lisensi untuk Stremio + Ekstensi Chrome & Firefox + Vocab Deck.</p>
+
+      <div id="googleBtnWrap" style="margin:14px 0"></div>
+
+      <div style="display:flex;gap:8px;margin-bottom:14px">
+        <button type="button" class="btn primary" id="tabReg" style="flex:1">Daftar (Trial 7 Hari)</button>
+        <button type="button" class="btn" id="tabLog" style="flex:1">Masuk</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field" id="nameWrap">
+          <label for="name">Nama</label>
+          <input id="name" type="text" placeholder="Nama Anda">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" required placeholder="nama@email.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" required minlength="6" placeholder="Minimal 6 karakter">
+        </div>
+        <button type="submit" class="btn primary" style="width:100%" id="submitBtn">Daftar & Aktifkan Trial 7 Hari</button>
+      </form>
+      <div id="authMsg" class="msg"></div>
+    </div>
+
+    <div id="dashBox" style="display:none">
+      <div class="grid-2">
+        <div class="card featured">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge ok" id="dashPlan">TRIAL AKTIF</span>
+            <button type="button" class="btn" id="logoutBtn" style="padding:6px 12px;font-size:12px">Keluar</button>
+          </div>
+          <h2 style="margin-top:12px" id="dashEmail"></h2>
+          <p style="color:var(--muted);font-size:13.5px" id="dashMeta"></p>
+
+          <div style="margin-top:16px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px">License Token Anda (tempel di Ekstensi Chrome/Firefox):</div>
+            <div class="mono" id="dashToken" style="color:var(--accent)"></div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button type="button" class="btn primary" id="copyTokenBtn">Salin Token Ekstensi</button>
+            <a href="/configure" class="btn">Setup Stremio dengan Token Ini</a>
+          </div>
+          <div id="dashMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Sinkronisasi Lintas Platform</h3>
+          <p style="color:var(--muted);font-size:13.5px">Token lisensi di samping otomatis dipakai oleh:</p>
+          <ul style="font-size:14px;line-height:1.9;padding-left:18px">
+            <li><strong>Stremio Addon</strong> — Server AI + Cache D1 + Delay Mode</li>
+            <li><strong>Chrome / Edge / Brave & Firefox</strong> — Netflix, Disney+, Prime Video, HBO Max, YouTube</li>
+            <li><strong>Vocab Deck</strong> — <span id="dashVocab">0</span> kata tersimpan (<a href="/vocab" style="color:var(--accent)">Buka Review →</a>)</li>
+          </ul>
+          <a href="/pricing" class="btn ok" style="width:100%;margin-top:12px">Upgrade ke Pro Bulanan</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">© 2026 DualSub Pro · dualsub.naufalputra.my.id</div>
+  </footer>
+
+  <script>
+    let mode = 'register';
+    const authBox = document.getElementById('authBox');
+    const dashBox = document.getElementById('dashBox');
+    const authMsg = document.getElementById('authMsg');
+    const dashMsg = document.getElementById('dashMsg');
+
+    document.getElementById('tabReg').onclick = () => {
+      mode = 'register';
+      document.getElementById('tabReg').className = 'btn primary';
+      document.getElementById('tabLog').className = 'btn';
+      document.getElementById('nameWrap').style.display = 'flex';
+      document.getElementById('submitBtn').textContent = 'Daftar & Aktifkan Trial 7 Hari';
+    };
+    document.getElementById('tabLog').onclick = () => {
+      mode = 'login';
+      document.getElementById('tabLog').className = 'btn primary';
+      document.getElementById('tabReg').className = 'btn';
+      document.getElementById('nameWrap').style.display = 'none';
+      document.getElementById('submitBtn').textContent = 'Masuk ke Akun';
+    };
+
+    function showDashboard(data) {
+      authBox.style.display = 'none';
+      dashBox.style.display = 'block';
+      const lic = data.license || {};
+      document.getElementById('dashPlan').textContent = lic.isProActive
+        ? (lic.isTrial ? `TRIAL AKTIF · ${lic.daysLeft} HARI LAGI` : `PRO AKTIF · ${lic.daysLeft} HARI`)
+        : 'FREE BYOK';
+      document.getElementById('dashEmail').textContent = data.user.email;
+      document.getElementById('dashMeta').textContent = `Kuota AI terpakai: ${lic.aiQuotaUsed || 0} / ${lic.aiQuotaLimit || 0}`;
+      document.getElementById('dashToken').textContent = data.licenseToken || '-';
+      document.getElementById('dashVocab').textContent = data.vocabCount || 0;
+      if (data.licenseToken) localStorage.setItem('dualsub_license_token', data.licenseToken);
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authMsg.className = 'msg ok show';
+      authMsg.textContent = 'Memproses...';
+      const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('name').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      }).then(r => r.json()).catch(() => ({ ok: false, error: 'Gagal menghubungi server.' }));
+
+      if (res.ok) {
+        localStorage.setItem('dualsub_session', res.sessionToken);
+        localStorage.setItem('dualsub_license_token', res.licenseToken);
+        showDashboard(res);
+      } else {
+        authMsg.className = 'msg err show';
+        authMsg.textContent = res.error || 'Gagal.';
+      }
+    });
+
+    document.getElementById('copyTokenBtn').onclick = async () => {
+      await navigator.clipboard.writeText(document.getElementById('dashToken').textContent);
+      dashMsg.className = 'msg ok show';
+      dashMsg.textContent = 'License Token berhasil disalin!';
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      localStorage.removeItem('dualsub_session');
+      localStorage.removeItem('dualsub_license_token');
+      location.reload();
+    };
+
+    async function boot() {
+      const session = localStorage.getItem('dualsub_session');
+      if (session) {
+        const me = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + session } }).then(r => r.json()).catch(() => null);
+        if (me?.ok) {
+          showDashboard(me);
+          return;
+        }
+      }
+      const cfg = await fetch('/api/auth/config').then(r => r.json()).catch(() => ({}));
+      if (cfg.googleClientId && window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({
+          client_id: cfg.googleClientId,
+          callback: async (resp) => {
+            const gRes = await fetch('/api/auth/google', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ credential: resp.credential })
+            }).then(r => r.json());
+            if (gRes.ok) {
+              localStorage.setItem('dualsub_session', gRes.sessionToken);
+              localStorage.setItem('dualsub_license_token', gRes.licenseToken);
+              showDashboard(gRes);
+            }
+          }
+        });
+        window.google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'filled_black', size: 'large', width: '100%' });
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

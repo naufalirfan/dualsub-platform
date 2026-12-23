@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pricing · DualSub Pro (Free BYOK & Pro Bulanan)</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DualSub"><span>DualSub Pro</span></a>
+      <nav class="nav-links">
+        <a href="/configure">Stremio</a>
+        <a href="/extension">Extension</a>
+        <a href="/vocab">Vocab Deck</a>
+        <a href="/pricing" class="active">Pricing</a>
+        <a href="/account" class="cta">Trial 7 Hari</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="pill">✦ 2 Tier Sederhana • Tanpa Ribet</span>
+      <h1>Mulai Gratis dengan <span style="color:var(--accent)">Trial 7 Hari Pro</span></h1>
+      <p class="lead">Stremio BYOK gratis selamanya. Upgrade ke Pro Bulanan untuk membuka AI Server tanpa API key, Ekstensi Netflix/Disney+/Prime/HBO/YouTube, Kamus Klik Kata & Vocab Deck tersinkron.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="btnMonthly" type="button">Bulanan</button>
+        <button class="btn" id="btnYearly" type="button">Tahunan (Hemat 2 Bulan)</button>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <span class="badge">Free BYOK</span>
+        <h2 style="margin-top:10px">Rp 0 <span style="font-size:15px;color:var(--muted);font-weight:500">/ selamanya</span></h2>
+        <p style="color:var(--muted);font-size:13.5px">Cocok untuk pengguna Stremio yang ingin mengisi API key Gemini/Groq/SubDL sendiri.</p>
+        <ul style="color:var(--text);font-size:14px;padding-left:18px;line-height:2">
+          <li>Dual Subtitle di Stremio (Android, TV, Desktop, Web)</li>
+          <li>OpenSubtitles v3 & Wyzie gratis</li>
+          <li>Delay Mode & Smart FPS Alignment</li>
+          <li>Bring Your Own Key (Gemini / Groq / SubDL)</li>
+          <li style="color:var(--faint)">Ekstensi Chrome & Firefox (Pro)</li>
+          <li style="color:var(--faint)">Server AI Tanpa API Key & Vocab Deck (Pro)</li>
+        </ul>
+        <a href="/configure" class="btn" style="width:100%;margin-top:12px">Konfigurasi Gratis</a>
+      </div>
+
+      <div class="card featured">
+        <span class="badge gold">Pro • Trial 7 Hari Gratis</span>
+        <h2 style="margin-top:10px" id="proPriceIdr">Rp 29.000 <span style="font-size:15px;color:var(--muted);font-weight:500">/ bulan</span></h2>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px" id="proPriceUsd">atau $2.99 / bulan (Global USD)</div>
+        <ul style="color:var(--text);font-size:14px;padding-left:18px;line-height:2">
+          <li><strong>Semua fitur Free</strong> + 1 Akun untuk semua perangkat</li>
+          <li><strong>Ekstensi Chrome, Edge, Brave & Firefox</strong> (Netflix, Disney+, Prime, HBO Max, YouTube)</li>
+          <li><strong>Scene-Aware AI Server</strong> (tanpa perlu API key sendiri, cache instan)</li>
+          <li><strong>Klik Kata Kamus Kontekstual</strong> + Simpan ke Vocab Deck</li>
+          <li><strong>Auto-Pause per Kalimat</strong> & Spaced-Repetition Quiz</li>
+        </ul>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+          <a href="/account" class="btn primary" style="width:100%">Mulai Trial 7 Hari Gratis (Tanpa Kartu)</a>
+          <div class="grid-2" style="gap:8px">
+            <button type="button" class="btn ok" onclick="startCheckout('duitku')">Bayar QRIS / VA (IDR)</button>
+            <button type="button" class="btn" onclick="startCheckout('lemonsqueezy')">Pay Card / PayPal (USD)</button>
+          </div>
+        </div>
+        <div id="checkoutMsg" class="msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">© 2026 DualSub Pro · dualsub.naufalputra.my.id</div>
+  </footer>
+
+  <script>
+    let period = 'monthly';
+    const btnM = document.getElementById('btnMonthly');
+    const btnY = document.getElementById('btnYearly');
+    const pIdr = document.getElementById('proPriceIdr');
+    const pUsd = document.getElementById('proPriceUsd');
+    const msg = document.getElementById('checkoutMsg');
+
+    function renderPrices() {
+      btnM.className = period === 'monthly' ? 'btn primary' : 'btn';
+      btnY.className = period === 'yearly' ? 'btn primary' : 'btn';
+      if (period === 'monthly') {
+        pIdr.innerHTML = 'Rp 29.000 <span style="font-size:15px;color:var(--muted);font-weight:500">/ bulan</span>';
+        pUsd.textContent = 'atau $2.99 / bulan (Global USD)';
+      } else {
+        pIdr.innerHTML = 'Rp 290.000 <span style="font-size:15px;color:var(--muted);font-weight:500">/ tahun</span>';
+        pUsd.textContent = 'atau $29.90 / tahun (Hemat 2 bulan)';
+      }
+    }
+    btnM.onclick = () => { period = 'monthly'; renderPrices(); };
+    btnY.onclick = () => { period = 'yearly'; renderPrices(); };
+
+    async function startCheckout(provider) {
+      const session = localStorage.getItem('dualsub_session');
+      if (!session) {
+        location.href = '/account';
+        return;
+      }
+      msg.className = 'msg ok show';
+      msg.textContent = 'Membuat halaman pembayaran...';
+      const res = await fetch('/api/billing/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session },
+        body: JSON.stringify({ provider, period })
+      }).then(r => r.json()).catch(() => ({ ok: false, error: 'Gagal menghubungi server.' }));
+
+      if (res.ok && res.checkoutUrl) {
+        location.href = res.checkoutUrl;
+      } else {
+        msg.className = 'msg err show';
+        msg.textContent = res.error || 'Gateway belum aktif.';
+      }
+    }
+  </script>
+</body>
+</html>

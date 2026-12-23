@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Vocab Deck & Spaced Repetition · DualSub Pro</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/app.css">
+  <style>
+    .quiz-card { text-align: center; padding: 36px 24px; }
+    .quiz-word { font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+    .quiz-ctx { font-size: 1.05rem; color: var(--text); margin: 12px auto; max-width: 560px; }
+    .quiz-ans { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .quiz-ans.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="/"><img src="/logo.svg" alt="DualSub"><span>DualSub Pro</span></a>
+      <nav class="nav-links">
+        <a href="/configure">Stremio</a>
+        <a href="/extension">Extension</a>
+        <a href="/vocab" class="active">Vocab Deck</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/account" class="cta">Akun</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:32px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+      <div>
+        <h2>Vocab Deck & Gap-Fill Review</h2>
+        <p style="margin:0;color:var(--muted);font-size:13.5px">Kata yang Anda klik saat menonton di Netflix, Disney+, Prime Video, HBO Max & YouTube tersimpan otomatis di sini.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn primary" id="modeQuizBtn">Mode Review / Gap-Fill</button>
+        <button type="button" class="btn" id="modeListBtn">Daftar Kata (<span id="countSpan">0</span>)</button>
+      </div>
+    </div>
+
+    <div id="needLogin" class="card" style="display:none;text-align:center;padding:40px">
+      <h3>Login untuk Membuka Vocab Deck Anda</h3>
+      <p style="color:var(--muted)">Semua kata tersimpan di Cloudflare D1 dan tersinkron otomatis dari ekstensi browser.</p>
+      <a href="/account" class="btn primary">Masuk / Daftar Trial 7 Hari</a>
+    </div>
+
+    <section id="quizSection" class="card featured quiz-card" style="display:none">
+      <span class="badge gold" id="qMeta"></span>
+      <div class="quiz-word" id="qWord"></div>
+      <div class="quiz-ctx" id="qSentence"></div>
+      <button type="button" class="btn primary" id="revealBtn">Tampilkan Arti & Kalimat Asli</button>
+      <div class="quiz-ans" id="qAnswer">
+        <div style="font-size:1.25rem;font-weight:700;color:var(--ok)" id="qTrans"></div>
+        <div style="color:var(--muted);margin-top:6px" id="qCtxTrans"></div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap">
+          <button type="button" class="btn" onclick="gradeCard('again')">Ulangi (10 mnt)</button>
+          <button type="button" class="btn ok" onclick="gradeCard('good')">Ingat (Good)</button>
+          <button type="button" class="btn primary" onclick="gradeCard('easy')">Mudah (Easy)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="listSection" style="display:none">
+      <div class="card" style="margin-bottom:18px">
+        <h3>Tambah Kata Manual</h3>
+        <form id="addForm" class="grid-3" style="margin-top:10px;align-items:end">
+          <div class="field" style="margin:0"><label>Kata Asing</label><input id="inWord" required placeholder="e.g. inevitable"></div>
+          <div class="field" style="margin:0"><label>Arti</label><input id="inTrans" required placeholder="tak terelakkan"></div>
+          <button type="submit" class="btn primary">Simpan ke Deck</button>
+        </form>
+      </div>
+      <div id="cardsGrid" class="grid-2"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">© 2026 DualSub Pro · dualsub.naufalputra.my.id</div>
+  </footer>
+
+  <script>
+    const session = localStorage.getItem('dualsub_session') || '';
+    const licToken = localStorage.getItem('dualsub_license_token') || '';
+    let cards = [];
+    let qIdx = 0;
+
+    function authHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (session) h.Authorization = 'Bearer ' + session;
+      if (licToken) h['X-License-Token'] = licToken;
+      return h;
+    }
+
+    function renderQuiz() {
+      document.getElementById('listSection').style.display = 'none';
+      const sec = document.getElementById('quizSection');
+      sec.style.display = 'block';
+      if (cards.length === 0) {
+        document.getElementById('qMeta').textContent = 'Deck Kosong';
+        document.getElementById('qWord').textContent = 'Belum ada kata tersimpan';
+        document.getElementById('qSentence').textContent = 'Klik kata di subtitle saat nonton dengan Ekstensi DualSub, atau tambahkan manual di tab Daftar Kata.';
+        document.getElementById('revealBtn').style.display = 'none';
+        document.getElementById('qAnswer').classList.remove('show');
+        return;
+      }
+      const c = cards[qIdx % cards.length];
+      document.getElementById('qMeta').textContent = `${c.platform.toUpperCase()} • Level ${c.mastery_level} • ${qIdx + 1}/${cards.length}`;
+      const blanked = c.context_sentence
+        ? c.context_sentence.replace(new RegExp(c.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '_____')
+        : '';
+      document.getElementById('qWord').textContent = c.word;
+      document.getElementById('qSentence').textContent = blanked || '(Tidak ada kalimat konteks)';
+      document.getElementById('qTrans').textContent = c.translation;
+      document.getElementById('qCtxTrans').textContent = c.context_translation || c.context_sentence || '';
+      document.getElementById('revealBtn').style.display = 'inline-flex';
+      document.getElementById('qAnswer').classList.remove('show');
+    }
+
+    function renderList() {
+      document.getElementById('quizSection').style.display = 'none';
+      document.getElementById('listSection').style.display = 'block';
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = cards.map(c => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="color:var(--accent);font-size:17px">${c.word}</strong>
+            <span class="badge">${c.platform} • Lv ${c.mastery_level}</span>
+          </div>
+          <div style="font-weight:700;margin-top:4px">${c.translation}</div>
+          ${c.context_sentence ? `<div style="font-size:13px;color:var(--muted);margin-top:6px">“${c.context_sentence}”</div>` : ''}
+          <button type="button" class="btn" style="margin-top:10px;padding:6px 10px;font-size:12px" onclick="deleteCard('${c.id}')">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('revealBtn').onclick = () => {
+      document.getElementById('qAnswer').classList.add('show');
+      document.getElementById('revealBtn').style.display = 'none';
+    };
+    document.getElementById('modeQuizBtn').onclick = renderQuiz;
+    document.getElementById('modeListBtn').onclick = renderList;
+
+    async function gradeCard(grade) {
+      const c = cards[qIdx % cards.length];
+      await fetch('/api/vocab/' + encodeURIComponent(c.id), {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ grade })
+      });
+      qIdx++;
+      renderQuiz();
+    }
+
+    async function deleteCard(id) {
+      await fetch('/api/vocab/' + encodeURIComponent(id), { method: 'DELETE', headers: authHeaders() });
+      cards = cards.filter(x => x.id !== id);
+      document.getElementById('countSpan').textContent = cards.length;
+      renderList();
+    }
+
+    document.getElementById('addForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await fetch('/api/vocab', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          word: document.getElementById('inWord').value,
+          translation: document.getElementById('inTrans').value,
+          platform: 'manual'
+        })
+      });
+      document.getElementById('inWord').value = '';
+      document.getElementById('inTrans').value = '';
+      await load();
+      renderList();
+    };
+
+    async function load() {
+      if (!session && !licToken) {
+        document.getElementById('needLogin').style.display = 'block';
+        return;
+      }
+      const res = await fetch('/api/vocab', { headers: authHeaders() }).then(r => r.json()).catch(() => ({ ok: false }));
+      if (!res.ok) {
+        document.getElementById('needLogin').style.display = 'block';
+        return;
+      }
+      cards = res.cards || [];
+      document.getElementById('countSpan').textContent = cards.length;
+      renderQuiz();
+    }
+    load();
+  </script>
+</body>
+</html>
