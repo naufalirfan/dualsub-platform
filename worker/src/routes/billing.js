@@ -1,22 +1,41 @@
 import { Hono } from 'hono';
-import { hmacSha256Hex, randomToken, sha256Hex, timingSafeEqualStr } from '../lib/crypto.js';
+import {
+  hmacSha256Base64,
+  hmacSha256Hex,
+  randomToken,
+  sha256Base64,
+  sha256Hex,
+  timingSafeEqualStr
+} from '../lib/crypto.js';
 import { activateProPlan } from '../lib/licenses.js';
 import { getSessionUser } from './auth.js';
 
 export const billingRoutes = new Hono();
+
+async function buildDokuSignature({ clientId, requestId, timestamp, target, rawBody, secretKey }) {
+  const digest = await sha256Base64(rawBody);
+  const component =
+    `Client-Id:${clientId}\n` +
+    `Request-Id:${requestId}\n` +
+    `Request-Timestamp:${timestamp}\n` +
+    `Request-Target:${target}\n` +
+    `Digest:${digest}`;
+  const sig = await hmacSha256Base64(secretKey, component);
+  return `HMACSHA256=${sig}`;
+}
 
 billingRoutes.post('/checkout', async (c) => {
   const user = await getSessionUser(c);
   if (!user) return c.json({ ok: false, error: 'Silakan login terlebih dahulu.' }, 401);
 
   const body = await c.req.json().catch(() => ({}));
-  const provider = ['duitku', 'midtrans', 'lemonsqueezy'].includes(body.provider) ? body.provider : 'duitku';
+  const provider = ['doku', 'duitku', 'midtrans', 'lemonsqueezy'].includes(body.provider) ? body.provider : 'doku';
   const period = body.period === 'yearly' ? 'yearly' : 'monthly';
   const now = Date.now();
   const orderId = randomToken('ORD-', 8).toUpperCase();
   const appUrl = c.env.APP_URL || 'https://dualsub.naufalputra.my.id';
 
-  const isIdr = provider === 'duitku' || provider === 'midtrans';
+  const isIdr = provider === 'doku' || provider === 'duitku' || provider === 'midtrans';
   const amount = isIdr
     ? Number(period === 'yearly' ? c.env.PRO_YEARLY_IDR || 290000 : c.env.PRO_PRICE_IDR || 29000)
     : Number(period === 'yearly' ? c.env.PRO_YEARLY_USD || 2990 : c.env.PRO_PRICE_USD || 299);
@@ -28,6 +47,79 @@ billingRoutes.post('/checkout', async (c) => {
   )
     .bind(randomToken('pay_', 10), user.id, provider, orderId, period, amount, currency, now, now)
     .run();
+
+  // 0. DOKU Checkout (Jokul Checkout: QRIS / VA / E-Wallet / Kartu Indonesia)
+  if (provider === 'doku') {
+    const clientId = (c.env.DOKU_CLIENT_ID || '').trim();
+    const secretKey = (c.env.DOKU_SECRET_KEY || '').trim();
+    if (!clientId || !secretKey) {
+      return c.json({
+        ok: false,
+        configured: false,
+        orderId,
+        error: 'DOKU_CLIENT_ID / DOKU_SECRET_KEY belum dikonfigurasi di Cloudflare Worker secrets.'
+      }, 503);
+    }
+    const isProd = (c.env.DOKU_IS_PROD || '').trim().toLowerCase() === 'true';
+    const base = isProd ? 'https://api.doku.com' : 'https://api-sandbox.doku.com';
+    const target = '/checkout/v1/payment';
+    const requestId = `req-${orderId}-${now}`;
+    const timestamp = new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    const payload = {
+      order: {
+        amount,
+        invoice_number: orderId,
+        currency: 'IDR',
+        callback_url: `${appUrl}/account?paid=1`,
+        callback_url_cancel: `${appUrl}/pricing`,
+        auto_redirect: true,
+        line_items: [
+          {
+            id: `dualsub-pro-${period}`,
+            name: `DualSub Pro (${period === 'yearly' ? 'Tahunan' : 'Bulanan'})`,
+            quantity: 1,
+            price: amount
+          }
+        ]
+      },
+      payment: {
+        payment_due_date: 60
+      },
+      customer: {
+        id: user.id,
+        name: user.name || user.email.split('@')[0],
+        email: user.email
+      }
+    };
+    const rawBody = JSON.stringify(payload);
+    const signature = await buildDokuSignature({
+      clientId,
+      requestId,
+      timestamp,
+      target,
+      rawBody,
+      secretKey
+    });
+
+    const res = await fetch(`${base}${target}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Client-Id': clientId,
+        'Request-Id': requestId,
+        'Request-Timestamp': timestamp,
+        Signature: signature
+      },
+      body: rawBody
+    });
+    const data = await res.json().catch(() => ({}));
+    const checkoutUrl = data?.response?.payment?.url;
+    if (!res.ok || !checkoutUrl) {
+      const errMsg = data?.error?.message || data?.message || 'Gagal membuat halaman pembayaran DOKU.';
+      return c.json({ ok: false, error: errMsg, details: data?.error || null }, 502);
+    }
+    return c.json({ ok: true, provider, orderId, checkoutUrl });
+  }
 
   // 1. Midtrans Snap (QRIS / VA / E-Wallet Indonesia)
   if (provider === 'midtrans') {
@@ -194,6 +286,47 @@ billingRoutes.post('/webhook/duitku', async (c) => {
   if (!c.env.DUITKU_API_KEY) return c.json({ ok: false }, 503);
   if (String(body.resultCode) === '00' && body.merchantOrderId) {
     await markPaidAndActivate(c.env.DB, String(body.merchantOrderId), body);
+  }
+  return c.json({ ok: true });
+});
+
+// DOKU Checkout Notification Webhook (HMAC-SHA256 verification)
+billingRoutes.post('/webhook/doku', async (c) => {
+  const secretKey = (c.env.DOKU_SECRET_KEY || '').trim();
+  const configuredClientId = (c.env.DOKU_CLIENT_ID || '').trim();
+  if (!secretKey || !configuredClientId) return c.json({ ok: false }, 503);
+
+  const rawBody = await c.req.text();
+  const clientId = (c.req.header('Client-Id') || '').trim();
+  const requestId = (c.req.header('Request-Id') || '').trim();
+  const timestamp = (c.req.header('Request-Timestamp') || '').trim();
+  const sigHeader = (c.req.header('Signature') || '').trim();
+
+  if (!clientId || !requestId || !timestamp || !sigHeader) {
+    return c.json({ ok: false, error: 'Missing DOKU signature headers' }, 400);
+  }
+  if (!timingSafeEqualStr(clientId, configuredClientId)) {
+    return c.json({ ok: false, error: 'Client-Id mismatch' }, 401);
+  }
+
+  const targetPath = new URL(c.req.url).pathname;
+  const expected = await buildDokuSignature({
+    clientId,
+    requestId,
+    timestamp,
+    target: targetPath,
+    rawBody,
+    secretKey
+  });
+  if (!timingSafeEqualStr(sigHeader, expected)) {
+    return c.json({ ok: false, error: 'Invalid DOKU signature' }, 401);
+  }
+
+  const body = JSON.parse(rawBody || '{}');
+  const status = String(body?.transaction?.status || '').toUpperCase();
+  const invoiceNumber = body?.order?.invoice_number;
+  if (status === 'SUCCESS' && invoiceNumber) {
+    await markPaidAndActivate(c.env.DB, String(invoiceNumber), body);
   }
   return c.json({ ok: true });
 });

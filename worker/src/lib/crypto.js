@@ -42,6 +42,29 @@ export async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export function toBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+export async function sha256Base64(text) {
+  const digest = await crypto.subtle.digest('SHA-256', enc.encode(String(text)));
+  return toBase64(new Uint8Array(digest));
+}
+
+export async function hmacSha256Base64(secret, message) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(String(secret)),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(String(message)));
+  return toBase64(new Uint8Array(sig));
+}
+
 export function timingSafeEqualStr(a, b) {
   const ba = enc.encode(String(a || ''));
   const bb = enc.encode(String(b || ''));
