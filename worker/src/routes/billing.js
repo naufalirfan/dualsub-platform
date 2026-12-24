@@ -12,14 +12,16 @@ import { getSessionUser } from './auth.js';
 
 export const billingRoutes = new Hono();
 
-async function buildDokuSignature({ clientId, requestId, timestamp, target, rawBody, secretKey }) {
-  const digest = await sha256Base64(rawBody);
-  const component =
+async function buildDokuSignature({ clientId, requestId, timestamp, target, rawBody = null, secretKey }) {
+  let component =
     `Client-Id:${clientId}\n` +
     `Request-Id:${requestId}\n` +
     `Request-Timestamp:${timestamp}\n` +
-    `Request-Target:${target}\n` +
-    `Digest:${digest}`;
+    `Request-Target:${target}`;
+  if (rawBody !== null && rawBody !== undefined) {
+    const digest = await sha256Base64(rawBody);
+    component += `\nDigest:${digest}`;
+  }
   const sig = await hmacSha256Base64(secretKey, component);
   return `HMACSHA256=${sig}`;
 }
@@ -329,4 +331,73 @@ billingRoutes.post('/webhook/doku', async (c) => {
     await markPaidAndActivate(c.env.DB, String(invoiceNumber), body);
   }
   return c.json({ ok: true });
+});
+
+// DOKU Check Status API fallback (called on /account?paid=1 or manual check)
+billingRoutes.post('/verify-latest', async (c) => {
+  const user = await getSessionUser(c);
+  if (!user) return c.json({ ok: false, error: 'Unauthorized' }, 401);
+
+  const clientId = (c.env.DOKU_CLIENT_ID || '').trim();
+  const secretKey = (c.env.DOKU_SECRET_KEY || '').trim();
+  if (!clientId || !secretKey) {
+    return c.json({ ok: false, error: 'DOKU belum dikonfigurasi.' }, 503);
+  }
+
+  const pending = await c.env.DB.prepare(
+    `SELECT external_id FROM payments
+     WHERE user_id = ? AND provider = 'doku' AND status = 'pending'
+     ORDER BY created_at DESC LIMIT 3`
+  )
+    .bind(user.id)
+    .all();
+
+  const rows = pending?.results || [];
+  if (!rows.length) {
+    return c.json({ ok: true, activated: false, checked: 0 });
+  }
+
+  const isProd = (c.env.DOKU_IS_PROD || '').trim().toLowerCase() === 'true';
+  const base = isProd ? 'https://api.doku.com' : 'https://api-sandbox.doku.com';
+  let activatedOrderId = null;
+
+  for (const row of rows) {
+    const invoice = String(row.external_id);
+    const target = `/orders/v1/status/${encodeURIComponent(invoice)}`;
+    const now = Date.now();
+    const requestId = `chk-${invoice}-${now}`;
+    const timestamp = new Date(now).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    const signature = await buildDokuSignature({
+      clientId,
+      requestId,
+      timestamp,
+      target,
+      rawBody: null,
+      secretKey
+    });
+
+    const res = await fetch(`${base}${target}`, {
+      method: 'GET',
+      headers: {
+        'Client-Id': clientId,
+        'Request-Id': requestId,
+        'Request-Timestamp': timestamp,
+        Signature: signature
+      }
+    });
+    const data = await res.json().catch(() => ({}));
+    const status = String(data?.transaction?.status || '').toUpperCase();
+    if (res.ok && status === 'SUCCESS') {
+      await markPaidAndActivate(c.env.DB, invoice, data);
+      activatedOrderId = invoice;
+      break;
+    }
+  }
+
+  return c.json({
+    ok: true,
+    activated: Boolean(activatedOrderId),
+    orderId: activatedOrderId,
+    checked: rows.length
+  });
 });
