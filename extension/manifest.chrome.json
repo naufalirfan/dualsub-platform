@@ -1,8 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "DualSub Pro — Netflix, Disney+, Prime, HBO & YouTube",
+  "name": "DualSub Pro — Dual Subtitle & AI Translator",
   "version": "1.0.0",
   "description": "Dual Subtitle dengan Delay Mode, Scene-Aware AI Translation, Kamus Klik Kata, Vocab Deck & Auto-Pause.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["storage"],
   "host_permissions": [
     "*://*.netflix.com/*",

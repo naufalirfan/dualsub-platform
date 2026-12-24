@@ -42,6 +42,9 @@ for (const target of ['chrome', 'firefox']) {
 
   fs.copyFileSync(path.join(EXT_DIR, `manifest.${target}.json`), path.join(outDir, 'manifest.json'));
   copyDir(path.join(EXT_DIR, 'src'), path.join(outDir, 'src'));
+  if (fs.existsSync(path.join(EXT_DIR, 'icons'))) {
+    copyDir(path.join(EXT_DIR, 'icons'), path.join(outDir, 'icons'));
+  }
 
   const zipBytes = zipSync(collectFiles(outDir), { level: 6 });
   const zipPath = path.join(DOWNLOADS_DIR, `dualsub-${target}.zip`);
