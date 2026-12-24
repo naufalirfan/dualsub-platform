@@ -49,7 +49,7 @@ extRoutes.post('/translate-batch', async (c) => {
   const aiConfig = {
     aiProvider: c.env.DEFAULT_AI_PROVIDER || 'auto',
     geminiApiKey: body.geminiApiKey || c.env.GEMINI_API_KEY || '',
-    geminiModel: c.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    geminiModel: c.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     groqApiKey: body.groqApiKey || c.env.GROQ_API_KEY || '',
     groqModel: c.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
   };
@@ -86,7 +86,7 @@ extRoutes.post('/define-word', async (c) => {
   const aiConfig = {
     aiProvider: c.env.DEFAULT_AI_PROVIDER || 'auto',
     geminiApiKey: body.geminiApiKey || c.env.GEMINI_API_KEY || '',
-    geminiModel: c.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    geminiModel: c.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     groqApiKey: body.groqApiKey || c.env.GROQ_API_KEY || '',
     groqModel: c.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
   };

@@ -17,7 +17,7 @@ export function getDefaultConfig(env = {}) {
     useOsV3Fallback: true,
     geminiMode: 'fallback',
     aiProvider: env.DEFAULT_AI_PROVIDER || 'auto',
-    geminiModel: env.GEMINI_MODEL || 'gemini-2.5-flash',
+    geminiModel: env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     groqModel: env.GROQ_MODEL || 'llama-3.3-70b-versatile',
     licenseToken: '',
     ownerKey: '',
@@ -79,7 +79,7 @@ export async function resolveEffectiveConfig(encoded, env = {}) {
     subsourceApiKey: userCfg.subsourceApiKey || (allowServerKeys ? env.SUBSOURCE_API_KEY || '' : ''),
     geminiApiKey: userCfg.geminiApiKey || (allowServerKeys ? env.GEMINI_API_KEY || '' : ''),
     groqApiKey: userCfg.groqApiKey || (allowServerKeys ? env.GROQ_API_KEY || '' : ''),
-    geminiModel: userCfg.geminiModel || env.GEMINI_MODEL || 'gemini-2.5-flash',
+    geminiModel: userCfg.geminiModel || env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     groqModel: userCfg.groqModel || env.GROQ_MODEL || 'llama-3.3-70b-versatile'
   };
 
