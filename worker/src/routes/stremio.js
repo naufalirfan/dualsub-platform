@@ -35,6 +35,10 @@ function buildManifest(config, baseUrl) {
     behaviorHints: {
       configurable: true,
       configurationRequired: false
+    },
+    stremioAddonsConfig: {
+      issuer: 'https://stremio-addons.net',
+      signature: 'eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..40bP7wjpLVt9hQ0eNIDYyg.O9uIijRrO_mWw44uT_q0VgnFE0WeZr90374wAxbP2OG6M-UexGR8ZmesrIWy0JnWztiaqxmG-sJDCQsMxerkt8yS6sucNgHEEGnHvQDDy63kEFmGk0bpzxw8SZrAZ193.ayn73u-aDQM10FKCSmkYNg'
     }
   };
 }
